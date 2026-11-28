@@ -73,36 +73,29 @@ class MemEffAttention(Attention):
         B, N, C = x.shape
         # qkv: (B, N, 3, H, Dh)
         qkv = self.qkv(x).reshape(B, N, 3, self.num_heads, C // self.num_heads)
-        q, k, v = unbind(qkv, 2)  # each: (B, N, H, Dh)
+        # each: (B, N, H, Dh), the (batch, tokens, heads, dim) layout that
+        # xformers' memory_efficient_attention expects. Do not permute to
+        # (B, H, N, Dh): xformers would then attend across heads, not tokens.
+        q, k, v = unbind(qkv, 2)
 
-        # Rearrange to (B, H, N, Dh) like the original code expects
-        q = q.permute(0, 2, 1, 3) * self.scale
-        k = k.permute(0, 2, 1, 3)
-        v = v.permute(0, 2, 1, 3)
-
-        # Try xFormers fast path first
+        # Try xFormers fast path first. q is not pre-scaled: xformers (and
+        # scaled_dot_product_attention below) apply 1/sqrt(Dh) == self.scale.
         try:
-            x_out = memory_efficient_attention(q, k, v, attn_bias=attn_bias)
+            x_out = memory_efficient_attention(q, k, v, attn_bias=attn_bias)  # (B, N, H, Dh)
         except NotImplementedError:
             # New GPU / unsupported xFormers build:
-            # use PyTorch scaled_dot_product_attention (flash/sdp kernels)
-            Bh, Dh = q.shape[0] * q.shape[1], q.shape[-1]
-            q_ = q.reshape(Bh, N, Dh)
-            k_ = k.reshape(Bh, N, Dh)
-            v_ = v.reshape(Bh, N, Dh)
-
+            # use PyTorch scaled_dot_product_attention (flash/sdp kernels),
+            # which takes (B, H, N, Dh).
             # attn_bias is ignored here; same limitation as Attention.forward
-            x_sdpa = F.scaled_dot_product_attention(
-                q_, k_, v_,
+            x_out = F.scaled_dot_product_attention(
+                q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2),
                 attn_mask=None,
                 dropout_p=0.0,
                 is_causal=False,
-            )  # (Bh, N, Dh)
-
-            x_out = x_sdpa.reshape(B, self.num_heads, N, Dh)
+            ).transpose(1, 2)  # (B, N, H, Dh)
 
         # Back to (B, N, C)
-        x_out = x_out.permute(0, 2, 1, 3).reshape(B, N, C)
+        x_out = x_out.reshape(B, N, C)
         x_out = self.proj(x_out)
         x_out = self.proj_drop(x_out)
         return x_out
