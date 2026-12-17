@@ -1,4 +1,5 @@
 import torch
+import comfy.utils
 from ..utils import INPUT
 
 class InpaintPreprocessor:
@@ -15,6 +16,7 @@ class InpaintPreprocessor:
 
     def preprocess(self, image, mask, black_pixel_for_xinsir_cn=False):
         mask = torch.nn.functional.interpolate(mask.reshape((-1, 1, mask.shape[-2], mask.shape[-1])), size=(image.shape[1], image.shape[2]), mode="bilinear")
+        mask = comfy.utils.repeat_to_batch_size(mask, image.shape[0])  # one mask can cover a whole batch of images
         mask = mask.movedim(1,-1).expand((-1,-1,-1,3))
         image = image.clone()
         if black_pixel_for_xinsir_cn:
