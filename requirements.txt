@@ -1,8 +1,8 @@
 torch
-importlib_metadata
+importlib_metadata; python_version < "3.8"
 huggingface_hub
 scipy
-opencv-python>=4.7.0.72
+opencv-python
 filelock
 numpy
 Pillow
@@ -11,15 +11,13 @@ torchvision
 pyyaml
 scikit-image
 python-dateutil
-mediapipe
-fvcore
-yapf
+mediapipe>=0.8.0
 omegaconf
-ftfy
 addict
 yacs
-yapf
-trimesh[easy]
-albumentations
+trimesh
+rtree
+albumentationsx
 scikit-learn
 matplotlib
+onnxruntime-gpu; (platform_system == "Windows" or platform_system == "Linux") and (platform_machine == "AMD64" or platform_machine == "x86_64")
