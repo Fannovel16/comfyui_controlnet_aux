@@ -16,8 +16,8 @@ class PixelPerfectResolution:
         return {
             "required": {
                 "original_image": ("IMAGE", ),
-                "image_gen_width": ("INT", {"default": 512, "min": 64, "max": MAX_IMAGEGEN_RESOLUTION, "step": 8}),
-                "image_gen_height": ("INT", {"default": 512, "min": 64, "max": MAX_IMAGEGEN_RESOLUTION, "step": 8}),
+                "image_gen_width": ("INT", {"default": 512, "min": 8, "max": MAX_IMAGEGEN_RESOLUTION, "step": 8}),
+                "image_gen_height": ("INT", {"default": 512, "min": 8, "max": MAX_IMAGEGEN_RESOLUTION, "step": 8}),
                 #https://github.com/comfyanonymous/ComfyUI/blob/c910b4a01ca58b04e5d4ab4c747680b996ada02b/nodes.py#L854
                 "resize_mode": (RESIZE_MODES, {"default": ResizeMode.RESIZE.value})
             }
@@ -56,8 +56,8 @@ class HintImageEnchance:
         return {
             "required": {
                 "hint_image": ("IMAGE", ),
-                "image_gen_width": ("INT", {"default": 512, "min": 64, "max": MAX_IMAGEGEN_RESOLUTION, "step": 8}),
-                "image_gen_height": ("INT", {"default": 512, "min": 64, "max": MAX_IMAGEGEN_RESOLUTION, "step": 8}),
+                "image_gen_width": ("INT", {"default": 512, "min": 8, "max": MAX_IMAGEGEN_RESOLUTION, "step": 8}),
+                "image_gen_height": ("INT", {"default": 512, "min": 8, "max": MAX_IMAGEGEN_RESOLUTION, "step": 8}),
                 #https://github.com/comfyanonymous/ComfyUI/blob/c910b4a01ca58b04e5d4ab4c747680b996ada02b/nodes.py#L854
                 "resize_mode": (RESIZE_MODES, {"default": ResizeMode.RESIZE.value})
             }
@@ -103,7 +103,8 @@ class HintImageEnchance:
             # Inpaint hijack
             high_quality_border_color[3] = 255
         high_quality_background = np.tile(high_quality_border_color[None, None], [h, w, 1])
-        detected_map = self.high_quality_resize(detected_map, (safeint(old_w * k), safeint(old_h * k)))
+        # A very wide or tall hint image can round down to 0 pixels at small sizes
+        detected_map = self.high_quality_resize(detected_map, (max(1, safeint(old_w * k)), max(1, safeint(old_h * k))))
         new_h, new_w, _ = detected_map.shape
         pad_h = max(0, (h - new_h) // 2)
         pad_w = max(0, (w - new_w) // 2)
