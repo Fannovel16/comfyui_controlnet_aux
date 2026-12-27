@@ -5,7 +5,7 @@ from collections import OrderedDict
 
 import torch
 
-from ....util import torch_gc
+from ....util import torch_gc, torch_load_weights
 from . import networks
 
 
@@ -203,7 +203,7 @@ class BaseModel(ABC):
                 # print('Loading depth boost model from %s' % load_path)
                 # if you are using PyTorch newer than 0.4 (e.g., built from
                 # GitHub source), you can remove str() on self.device
-                state_dict = torch.load(load_path, map_location=str(self.device))
+                state_dict = torch_load_weights(load_path, map_location=str(self.device))
                 if hasattr(state_dict, '_metadata'):
                     del state_dict._metadata
 

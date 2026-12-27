@@ -9,6 +9,7 @@ from scipy.ndimage.filters import gaussian_filter
 
 from . import util
 from .model import bodypose_model
+from custom_controlnet_aux.util import torch_load_weights
 
 
 class Keypoint(NamedTuple):
@@ -32,7 +33,7 @@ class BodyResult(NamedTuple):
 class Body(object):
     def __init__(self, model_path):
         self.model = bodypose_model()
-        model_dict = util.transfer(self.model, torch.load(model_path))
+        model_dict = util.transfer(self.model, torch_load_weights(model_path))
         self.model.load_state_dict(model_dict)
         self.model.eval()
         self.device = "cpu"

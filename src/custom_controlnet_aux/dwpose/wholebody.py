@@ -14,6 +14,7 @@ from .types import PoseResult, BodyResult, Keypoint
 from timeit import default_timer
 import os
 from .util import guess_onnx_input_shape_dtype, get_model_type, get_ort_providers, is_model_torchscript
+from custom_controlnet_aux.util import torch_jit_load
 import torch
 
 class Wholebody:
@@ -53,7 +54,7 @@ class Wholebody:
                 except:
                     print(f"Failed to load {det_model_path}, you can use other models instead")
         else:
-            self.det = torch.jit.load(det_model_path)
+            self.det = torch_jit_load(det_model_path)
             self.det.to(torchscript_device)
 
         if self.pose_model_type is None:
@@ -70,7 +71,7 @@ class Wholebody:
             self.pose.setPreferableBackend(cv2_backend)
             self.pose.setPreferableTarget(cv2_providers)
         else:
-            self.pose = torch.jit.load(pose_model_path)
+            self.pose = torch_jit_load(pose_model_path)
             self.pose.to(torchscript_device)
         
         if self.pose_filename is not None:

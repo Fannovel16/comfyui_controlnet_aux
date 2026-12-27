@@ -284,6 +284,53 @@ def _get_annotator_model_path(relative_path, ckpts_dir=None):
     return str(Path(ckpts_dir, relative_path))
 
 
+def torch_load_weights(path, **kwargs):
+    """Load trusted legacy checkpoints (non-zip pickle or pickled objects).
+
+    Passes weights_only=False on PyTorch >= 1.13 (where the kwarg exists and
+    defaults to True since 2.6). On older PyTorch versions the kwarg does not
+    exist, so torch.load is called without it (their default is already False).
+    """
+    try:
+        ver_parts = tuple(int(x) for x in torch.__version__.split('+')[0].split('.')[:2])
+        supports_weights_only = ver_parts >= (1, 13)
+    except ValueError:
+        supports_weights_only = True
+    if supports_weights_only:
+        kwargs['weights_only'] = False
+    return torch.load(path, **kwargs)
+
+
+def torch_jit_script(fn):
+    """``@torch.jit.script`` compatible decorator.
+
+    Uses ``torch.jit.script`` when the public API still exists, and falls back
+    to the plain Python function on PyTorch versions that removed it (e.g.
+    torch 2.16, where ``torch.jit.script`` raises AttributeError); TorchScript
+    compilation is an optimization only, so the eager function is equivalent.
+    """
+    script_fn = getattr(torch.jit, 'script', None)
+    if script_fn is None:
+        return fn
+    return script_fn(fn)
+
+
+def torch_jit_load(path, map_location=None, **kwargs):
+    """``torch.jit.load`` compatible loader for legacy TorchScript files.
+
+    Uses ``torch.jit.load`` when the public export still exists, and falls back
+    to the internal ``torch.jit._serialization.load`` on PyTorch versions that
+    removed the public export (e.g. torch 2.16); the internal loader still
+    returns a RecursiveScriptModule for legacy TorchScript checkpoints.
+    """
+    load_fn = getattr(torch.jit, 'load', None)
+    if load_fn is None:
+        from torch.jit._serialization import load as load_fn
+    if map_location is None:
+        return load_fn(path, **kwargs)
+    return load_fn(path, map_location=map_location, **kwargs)
+
+
 def custom_torch_download(filename, ckpts_dir=None):
     """Download PyTorch models using PyTorch 2.7's built-in download mechanism."""
     model_url = "https://download.pytorch.org/models/" + filename

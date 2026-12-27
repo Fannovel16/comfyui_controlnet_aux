@@ -7,7 +7,7 @@ import torch
 from torch import nn
 from torchvision import models
 
-from custom_controlnet_aux.util import custom_torch_download
+from custom_controlnet_aux.util import custom_torch_download, torch_load_weights
 
 from .util import get_ckpt_path
 
@@ -31,7 +31,7 @@ class LPIPS(nn.Module):
 
     def load_from_pretrained(self, name="vgg_lpips"):
         ckpt = get_ckpt_path(name, LPIPS_CKPT_ROOT)
-        self.load_state_dict(torch.load(ckpt, map_location=torch.device("cpu")), strict=False)
+        self.load_state_dict(torch_load_weights(ckpt, map_location=torch.device("cpu")), strict=False)
         print(f"loaded pretrained LPIPS loss from {ckpt}")
 
     @classmethod
@@ -40,7 +40,7 @@ class LPIPS(nn.Module):
             raise NotImplementedError
         model = cls()
         ckpt = get_ckpt_path(name, LPIPS_CKPT_ROOT)
-        model.load_state_dict(torch.load(ckpt, map_location=torch.device("cpu")), strict=False)
+        model.load_state_dict(torch_load_weights(ckpt, map_location=torch.device("cpu")), strict=False)
         return model
 
     def forward(self, input, target):
@@ -82,7 +82,7 @@ class vgg16(torch.nn.Module):
     def __init__(self, requires_grad=False, pretrained=False):
         super().__init__()
         vgg16_model = models.vgg16(pretrained=pretrained)
-        vgg16_model.load_state_dict(torch.load(custom_torch_download(filename="vgg16-397923af.pth")), strict=True)
+        vgg16_model.load_state_dict(torch_load_weights(custom_torch_download(filename="vgg16-397923af.pth")), strict=True)
         vgg_pretrained_features = vgg16_model.features
         self.slice1 = torch.nn.Sequential()
         self.slice2 = torch.nn.Sequential()

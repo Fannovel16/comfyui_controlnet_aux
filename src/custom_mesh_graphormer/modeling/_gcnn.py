@@ -8,6 +8,7 @@ from pathlib import Path
 data_path = Path(__file__).parent / "data"
 
 from comfy.model_management import get_torch_device
+from custom_controlnet_aux.util import torch_load_weights
 from wrapper_for_mps import sparse_to_dense
 device = get_torch_device()
 
@@ -136,13 +137,13 @@ class GraphConvolution(torch.nn.Module):
         self.out_features = out_features
 
         if mesh=='body':
-            adj_indices = torch.load(data_path / 'smpl_431_adjmat_indices.pt')
-            adj_mat_value = torch.load(data_path / 'smpl_431_adjmat_values.pt')
-            adj_mat_size = torch.load(data_path / 'smpl_431_adjmat_size.pt')
+            adj_indices = torch_load_weights(data_path / 'smpl_431_adjmat_indices.pt')
+            adj_mat_value = torch_load_weights(data_path / 'smpl_431_adjmat_values.pt')
+            adj_mat_size = torch_load_weights(data_path / 'smpl_431_adjmat_size.pt')
         elif mesh=='hand':
-            adj_indices = torch.load(data_path / 'mano_195_adjmat_indices.pt')
-            adj_mat_value = torch.load(data_path / 'mano_195_adjmat_values.pt')
-            adj_mat_size = torch.load(data_path / 'mano_195_adjmat_size.pt')
+            adj_indices = torch_load_weights(data_path / 'mano_195_adjmat_indices.pt')
+            adj_mat_value = torch_load_weights(data_path / 'mano_195_adjmat_values.pt')
+            adj_mat_size = torch_load_weights(data_path / 'mano_195_adjmat_size.pt')
 
         self.adjmat = sparse_to_dense(torch.sparse_coo_tensor(adj_indices, adj_mat_value, size=adj_mat_size)).to(device)
 

@@ -6,12 +6,13 @@ from skimage.measure import label
 
 from . import util
 from .model import handpose_model
+from custom_controlnet_aux.util import torch_load_weights
 
 
 class Hand(object):
     def __init__(self, model_path):
         self.model = handpose_model()
-        model_dict = util.transfer(self.model, torch.load(model_path))
+        model_dict = util.transfer(self.model, torch_load_weights(model_path))
         self.model.load_state_dict(model_dict)
         self.model.eval()
         self.device = "cpu"
