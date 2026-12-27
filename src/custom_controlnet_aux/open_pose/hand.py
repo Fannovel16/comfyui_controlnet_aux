@@ -11,7 +11,7 @@ from .model import handpose_model
 class Hand(object):
     def __init__(self, model_path):
         self.model = handpose_model()
-        model_dict = util.transfer(self.model, torch.load(model_path))
+        model_dict = util.transfer(self.model, torch.load(model_path, weights_only=False))
         self.model.load_state_dict(model_dict)
         self.model.eval()
         self.device = "cpu"

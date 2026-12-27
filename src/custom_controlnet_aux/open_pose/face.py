@@ -322,7 +322,7 @@ class Face(object):
         self.sigma = gaussian_sigma or params['gaussian_sigma']
         self.threshold = heatmap_peak_thresh or params["heatmap_peak_thresh"]
         self.model = FaceNet()
-        self.model.load_state_dict(torch.load(face_model_path))
+        self.model.load_state_dict(torch.load(face_model_path, weights_only=False))
         self.model.eval()
         self.device = "cpu"
 
