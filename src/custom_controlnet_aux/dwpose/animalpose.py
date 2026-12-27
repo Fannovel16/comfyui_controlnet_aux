@@ -11,6 +11,7 @@ from .dw_torchscript.jit_pose import inference_pose as inference_jit_pose
 from typing import List, Optional
 from .types import PoseResult, BodyResult, Keypoint
 from .util import guess_onnx_input_shape_dtype, get_ort_providers, get_model_type, is_model_torchscript
+from custom_controlnet_aux.util import torch_jit_load
 from timeit import default_timer
 import torch
 
@@ -183,7 +184,7 @@ class AnimalPoseImage:
                 except:
                     print(f"Failed to load {det_model_path}, you can use other models instead")
         else:
-            self.det = torch.jit.load(det_model_path)
+            self.det = torch_jit_load(det_model_path)
             self.det.to(torchscript_device)
 
         if self.pose_model_type is None:
@@ -200,7 +201,7 @@ class AnimalPoseImage:
             self.pose.setPreferableBackend(cv2_backend)
             self.pose.setPreferableTarget(cv2_providers)
         else:
-            self.pose = torch.jit.load(pose_model_path)
+            self.pose = torch_jit_load(pose_model_path)
             self.pose.to(torchscript_device)
 
         if self.pose_filename is not None:

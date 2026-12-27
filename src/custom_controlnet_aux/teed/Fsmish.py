@@ -8,9 +8,10 @@ Wang, Xueliang, Honge Ren, and Achuan Wang.
 # import pytorch
 import torch
 import torch.nn.functional as F
+from custom_controlnet_aux.util import torch_jit_script
 
 
-@torch.jit.script
+@torch_jit_script
 def smish(input):
     """
     Applies the mish function element-wise:
