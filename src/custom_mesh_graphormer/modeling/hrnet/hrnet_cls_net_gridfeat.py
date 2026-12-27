@@ -21,6 +21,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch._utils
+from custom_controlnet_aux.util import torch_load_weights
 import torch.nn.functional as F
 import code
 BN_MOMENTUM = 0.1
@@ -504,7 +505,7 @@ class HighResolutionNet(nn.Module):
                 nn.init.constant_(m.weight, 1)
                 nn.init.constant_(m.bias, 0)
         if os.path.isfile(pretrained):
-            pretrained_dict = torch.load(pretrained)
+            pretrained_dict = torch_load_weights(pretrained)
             logger.info('=> loading pretrained model {}'.format(pretrained))
             print('=> loading pretrained model {}'.format(pretrained))
             model_dict = self.state_dict()

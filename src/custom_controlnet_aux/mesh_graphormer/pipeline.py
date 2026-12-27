@@ -3,6 +3,7 @@ import torch
 import gc
 import numpy as np
 from custom_controlnet_aux.mesh_graphormer.depth_preprocessor import Preprocessor
+from custom_controlnet_aux.util import torch_load_weights
 
 import torchvision.models as models
 from custom_mesh_graphormer.modeling.bert import BertConfig, Graphormer
@@ -94,7 +95,7 @@ class MeshGraphormerMediapipe(Preprocessor):
         if args.run_eval_only==True and args.resume_checkpoint!=None and args.resume_checkpoint!='None' and 'state_dict' not in args.resume_checkpoint:
             # if only run eval, load checkpoint
             #logger.info("Evaluation: Loading from checkpoint {}".format(args.resume_checkpoint))
-            _model = torch.load(args.resume_checkpoint)
+            _model = torch_load_weights(args.resume_checkpoint)
 
         else:
             # init three transformer-encoder blocks in a loop
@@ -164,7 +165,7 @@ class MeshGraphormerMediapipe(Preprocessor):
                 # for fine-tuning or resume training or inference, load weights from checkpoint
                 #logger.info("Loading state dict from checkpoint {}".format(args.resume_checkpoint))
                 # workaround approach to load sparse tensor in graph conv.
-                state_dict = torch.load(args.resume_checkpoint)
+                state_dict = torch_load_weights(args.resume_checkpoint)
                 _model.load_state_dict(state_dict, strict=False)
                 del state_dict
                 gc.collect()

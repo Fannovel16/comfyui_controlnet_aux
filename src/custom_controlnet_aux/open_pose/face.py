@@ -7,6 +7,7 @@ from torch.nn import Conv2d, MaxPool2d, Module, ReLU, init
 from torchvision.transforms import ToPILImage, ToTensor
 
 from . import util
+from custom_controlnet_aux.util import torch_load_weights
 
 
 class FaceNet(Module):
@@ -322,7 +323,7 @@ class Face(object):
         self.sigma = gaussian_sigma or params['gaussian_sigma']
         self.threshold = heatmap_peak_thresh or params["heatmap_peak_thresh"]
         self.model = FaceNet()
-        self.model.load_state_dict(torch.load(face_model_path, weights_only=False))
+        self.model.load_state_dict(torch_load_weights(face_model_path))
         self.model.eval()
         self.device = "cpu"
 

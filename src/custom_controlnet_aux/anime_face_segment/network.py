@@ -4,7 +4,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torchvision
 
-from custom_controlnet_aux.util import custom_torch_download
+from custom_controlnet_aux.util import custom_torch_download, torch_load_weights
 
 class UNet(nn.Module):
     def __init__(self):
@@ -12,7 +12,7 @@ class UNet(nn.Module):
         self.NUM_SEG_CLASSES = 7 # Background, hair, face, eye, mouth, skin, clothes
 
         mobilenet_v2 = torchvision.models.mobilenet_v2(pretrained=False)
-        mobilenet_v2.load_state_dict(torch.load(custom_torch_download(filename="mobilenet_v2-b0353104.pth")), strict=True)
+        mobilenet_v2.load_state_dict(torch_load_weights(custom_torch_download(filename="mobilenet_v2-b0353104.pth")), strict=True)
         mob_blocks = mobilenet_v2.features
         
         # Encoder
